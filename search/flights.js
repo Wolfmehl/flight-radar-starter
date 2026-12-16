@@ -31,6 +31,8 @@ function readTrip() {
     const r = t[k];
     if (!r || !DATE.test(r.from) || !DATE.test(r.to) || r.from > r.to) die(`trip.json "${k}" needs "from" and "to" dates (YYYY-MM-DD), earliest first`);
   }
+  const times = [t.return && t.return.arriveBy].concat(typeof t.depart.notBefore === 'object' ? Object.values(t.depart.notBefore || {}) : t.depart.notBefore).filter(Boolean);
+  if (times.some(x => !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x))) die('"notBefore" and "arriveBy" need a date and time, e.g. 2027-02-10T16:00');
   if (t.depart.to < new Date().toISOString().slice(0, 10)) die('the departure dates in trip.json are in the past');
   if (t.return && t.return.to < t.depart.from) die('the return dates are before the departure dates');
   return Object.assign({ adults: 1, children: 0, infants: 0, currency: 'EUR', maxStops: 2, separateTickets: false, driveMinutes: {} }, t);
@@ -53,10 +55,16 @@ function save(r, priced = true) {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, 'window.RESULTS = ' + JSON.stringify(r, null, 1) + ';\n');
 }
+const first = l => l.route[0], last = l => l.route[l.route.length - 1];
+const notBefore = (t, airport) => (typeof t.depart.notBefore === 'string' ? t.depart.notBefore : (t.depart.notBefore || {})[airport]) || '';
+// Kiwi.com also returns airports near the requested one (Weeze for Düsseldorf).
+const otherAirports = (f, t) => [first(f.out), ...(f.back ? [last(f.back)] : [])].filter(c => !t.from.includes(c))
+  .concat([last(f.out), ...(f.back ? [first(f.back)] : [])].filter(c => !t.to.includes(c)));
 function fits(f, t) {
+  if (otherAirports(f, t).length) return false;
   const inRange = (iso, r) => iso.slice(0, 10) >= r.from && iso.slice(0, 10) <= r.to;
   if (!inRange(f.out.departs, t.depart)) return false;
-  if (t.depart.notBefore && f.out.departs < t.depart.notBefore) return false;
+  if (f.out.departs < notBefore(t, first(f.out))) return false;
   if (f.out.stops > t.maxStops) return false;
   if (!t.return) return true;
   if (f.back && f.back.stops > t.maxStops) return false;
@@ -116,7 +124,7 @@ async function search(limit) {
   if (jobs.length > limit) jobs = pairs.map(p => [...p, trip.depart.from, trip.depart.to]);
   if (jobs.length > limit) die(`${jobs.length} routes is more than the limit of ${limit}. Use fewer airports, or raise it with --max.`);
   console.log(`${jobs.length} searches, about ${Math.max(1, Math.round(jobs.length * 5 / 60))} min`);
-  const ask = await kiwi(), found = [];
+  const ask = await kiwi(), found = [], ignored = {};
   let failed = 0;
   for (const [i, [a, b, d1, d2]] of jobs.entries()) {
     if (i) await sleep(PAUSE_MS);
@@ -130,13 +138,24 @@ async function search(limit) {
       args.returnDate = dmy(first);
       if (trip.return.to > first) args.returnDateTo = dmy(trip.return.to);
     }
+    const nb = notBefore(trip, a);
+    if (d1 === d2 && nb.slice(0, 10) === d1) args.dtime_from = +nb.slice(11, 13);
     const name = `${a}-${b} ${d1}${d2 !== d1 ? '..' + d2 : ''}`;
     try {
-      const list = (await ask(args)).map(x => {
+      const toFlight = x => {
         const f = { source: 'kiwi', price: Math.ceil(x.price), out: kiwiLeg(x.outbound), link: x.bookingUrl, checkedAt: new Date().toISOString() };
+        if (x.baggage) f.bags = { cabin: x.baggage.cabinBag, checked: x.baggage.checkedBag };
         if (x.inbound) f.back = kiwiLeg(x.inbound);
         return Object.assign({ id: idOf(f) }, f);
-      }).filter(f => fits(f, trip));
+      };
+      let all = (await ask(args)).map(toFlight);
+      // Answers stop at 15 flights. If many of them don't fit, ask again in another order.
+      if (all.length >= 15 && all.filter(f => fits(f, trip)).length < 8) {
+        await sleep(PAUSE_MS);
+        all = all.concat((await ask(Object.assign({}, args, { sort: 'duration' }))).map(toFlight));
+      }
+      for (const c of new Set(all.flatMap(f => otherAirports(f, trip)))) ignored[c] = true;
+      const list = all.filter((f, i) => fits(f, trip) && all.findIndex(g => g.id === f.id) === i).sort((x, y) => x.price - y.price);
       found.push(...list);
       console.log(`  ${name}: ${list.length ? list.length + ' flights, from ' + list[0].price + ' ' + trip.currency : 'nothing that fits'}`);
     } catch (e) { failed++; console.log(`  ${name}: FAILED (${e.message})`); }
@@ -149,6 +168,7 @@ async function search(limit) {
   for (const [id, f] of fresh) byId.set(id, f);
   res.flights = [...byId.values()];
   save(res);
+  if (Object.keys(ignored).length) console.log(`Ignored flights using nearby airports: ${Object.keys(ignored).join(', ')}. To include one, add it to trip.json.`);
   if (failed) console.log(`${failed} of ${jobs.length} searches failed. Run the search again to fill the gaps.`);
   list(10);
 }
@@ -205,7 +225,7 @@ function add(file) {
 const hm = m => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 function legText(l) {
   const lay = l.layovers.map(x => `${x.city} ${hm(x.minutes)}${x.change ? ' CHANGE OF AIRPORT' : ''}`).join(', ');
-  return `${l.departs.replace('T', ' ')} -> ${l.arrives.replace('T', ' ')} (${hm(l.minutes)}, ${l.stops ? 'via ' + lay : 'direct'}) ${l.airline}`;
+  return `${first(l)}-${last(l)} ${l.departs.replace('T', ' ')} -> ${l.arrives.replace('T', ' ')} (${hm(l.minutes)}, ${l.stops ? 'via ' + lay : 'direct'}) ${l.airline}`;
 }
 function list(n) {
   const r = readResults(readTrip());
@@ -214,6 +234,8 @@ function list(n) {
   for (const f of r.flights.slice(0, n)) {
     console.log(`\n[${f.id}] ${f.price} ${r.trip.currency}  ${f.out.route.join('-')}  (${f.source})\n  out:  ${legText(f.out)}`);
     if (f.back) console.log(`  back: ${legText(f.back)}`); else if (f.returnDate) console.log(`  back: ${f.returnDate}, times on Google Flights`);
+    if (f.bags) console.log(`  bags: ${f.bags.cabin} cabin, ${f.bags.checked} checked included (whole group)`);
+    if (f.source === 'kiwi') console.log(`  link: ${f.link}`);
   }
 }
 function pick(id, note) {

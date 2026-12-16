@@ -9,7 +9,7 @@ Everything runs through `node search/flights.js`. No API key or install is neede
 
 ## 1. Understand the trip
 
-You need: departure airports, arrival airports, departure dates, return dates (or one way) and number of travellers. Work out from the request what you can, and ask for the rest in one message. Also find out, if it isn't clear:
+You need: departure airports, arrival airports, departure dates, return dates (or one way) and number of travellers. If the request has all of that, start searching. Otherwise ask for the rest in one message. These make results much better, so ask about them too if you are asking anyway:
 
 - how flexible the dates are, and which nearby airports work (suggest some)
 - hard limits, such as "works until 14:00 on the 23rd" or "must be home by the 17th"
@@ -20,12 +20,12 @@ Write `trip.json` in the project folder. `trip.example.json` shows every field:
 |---|---|
 | `from`, `to` | Airport codes, e.g. `["FRA","DUS"]` |
 | `depart`, `return` | `from` and `to` dates. Leave out `return` for one way |
-| `depart.notBefore` | Earliest departure, local time, e.g. `2027-02-10T16:00`. Include time to reach the airport |
-| `return.arriveBy` | Latest arrival back, local time |
+| `depart.notBefore` | Earliest departure, local time, e.g. `2027-02-10T16:30`. Add the drive to the airport plus about 2 hours. Give one time, or one per airport: `{"DUS":"2027-02-10T16:30","CGN":"2027-02-10T17:00"}` |
+| `return.arriveBy` | Latest arrival back, local time. The `return` dates are the days the return flight leaves, so set this if the arrival is what counts |
 | `adults`, `children` (2–11), `infants` (on lap) | Prices are totals for everyone |
 | `maxStops` | Most stops per direction, default 2 |
-| `separateTickets` | `true` also shows self-made connections. Cheaper at times, but a missed connection is the traveller's problem. Keep `false` unless the user accepts that |
-| `driveMinutes` | Optional driving time to or from each arrival airport, shown on the page |
+| `separateTickets` | `true` also shows self-made connections within one direction. Cheaper at times, but a missed connection is the traveller's problem. Keep `false` unless the user accepts that |
+| `driveMinutes` | Optional driving time for any of the airports, shown on the page |
 
 Start narrow: up to 4 airports per side and up to a week per direction is quick.
 
@@ -36,6 +36,10 @@ node search/flights.js search
 ```
 
 It pauses between requests because faster ones get refused. Allow about 5 seconds per route and departure day, and run it in the background if it will take over two minutes. If some searches fail, run it once more. Don't shorten the pauses.
+
+Each request returns at most 15 flights, so "nothing that fits" can also mean that better matches were crowded out. Before telling the user there is nothing, try narrower dates or fewer stops.
+
+Kiwi.com mixes in nearby airports. The tool drops them and names them. If one could be useful, tell the user and offer to add it.
 
 ## 3. Compare with Google Flights
 
@@ -61,15 +65,20 @@ Google's round-trip price includes the cheapest return that day, but not its tim
 
 ## 4. Recommend
 
-`node search/flights.js list` shows the cheapest flights with their ids. Pick one to three. Price is not everything: weigh waiting times, changes of airport, night arrivals, the drive, and who is travelling.
+`node search/flights.js list` shows the cheapest flights with their ids. Pick one to three. Price is not everything: weigh waiting times, a different airport on the way back, changes of airport, night arrivals, the drive, and who is travelling.
 
 ```
 node search/flights.js pick <id> "Short reason, in the user's language"
 ```
 
+The page shows picks in the order you add them, so add the best one first. `unpick` clears them.
+
+Out and back with different airlines are usually two bookings. Say so if you recommend that.
+
 Then open `site/index.html` for the user and answer with:
 
-- your recommendation: price, dates, times, stops, and where to buy it
+- your recommendation: price, dates, times, stops, and where to buy it (`list` prints the Kiwi.com links)
+- included bags, when `list` shows them
 - the trade-off against the next best option
 - anything you couldn't check
 

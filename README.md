@@ -31,7 +31,7 @@ If Google shows a "not a robot" check, Claude stops and leaves it to you.
 
 - **Claude doesn't book.** It gives you the link, and you buy.
 - **Prices change quickly.** Check price, baggage and connections with the seller before paying. The cheapest fares usually exclude checked baggage.
-- **Connections are protected by default.** Cheaper self-made connections on separate tickets only show up if you ask for them.
+- **Self-made connections are off by default.** Connections on separate tickets only show up if you ask for them. Out and back can still be two bookings with different airlines.
 - **Your trip stays on your computer.** `trip.json` and the results are ignored by git. Route, dates and number of travellers do go to the flight sites and to Claude.
 
 ## What's inside
