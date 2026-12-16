@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voos só de ida para o Brasil</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#ffffff; --panel2:#f0f3f7; --ink:#1a2230; --muted:#5b6a80;
+    --line:#e2e8f0; --brand:#2563eb; --brand-ink:#fff; --accent:#0ea5a4;
+    --good:#16a34a; --good-bg:#dcfce7; --warn:#d97706; --warn-bg:#fef3c7; --bad:#dc2626; --bad-bg:#fee2e2;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1117; --panel:#161b22; --panel2:#1c232d; --ink:#e6edf3; --muted:#9aa7b6;
+      --line:#2b3542; --brand:#3b82f6; --accent:#2dd4bf;
+      --good:#4ade80; --good-bg:#0f2a1a; --warn:#fbbf24; --warn-bg:#2a2110; --bad:#f87171; --bad-bg:#2a1414;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); }
+  }
+  :root[data-theme="dark"]{ --bg:#0d1117; --panel:#161b22; --panel2:#1c232d; --ink:#e6edf3; --muted:#9aa7b6;
+      --line:#2b3542; --brand:#3b82f6; --accent:#2dd4bf;
+      --good:#4ade80; --good-bg:#0f2a1a; --warn:#fbbf24; --warn-bg:#2a2110; --bad:#f87171; --bad-bg:#2a1414;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); }
+  :root[data-theme="light"]{ --bg:#f5f7fa; --panel:#ffffff; --panel2:#f0f3f7; --ink:#1a2230; --muted:#5b6a80;
+      --line:#e2e8f0; --brand:#2563eb; --accent:#0ea5a4;
+      --good:#16a34a; --good-bg:#dcfce7; --warn:#d97706; --warn-bg:#fef3c7; --bad:#dc2626; --bad-bg:#fee2e2;
+      --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06); }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%;}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+  h1{font-size:26px;line-height:1.15;margin:0 0 6px}
+  h2{font-size:18px;margin:26px 0 10px}
+  p{margin:0 0 10px}
+  a{color:var(--brand)}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .tiny{font-size:12px}
+
+  .topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    padding:8px 12px;border-radius:999px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+  .btn:hover{border-color:var(--brand)}
+  .btn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+  .btn.tab{border-radius:10px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px}
+  .grow{flex:1 1 auto}
+
+  .fresh{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
+    background:var(--good-bg);color:var(--good);padding:5px 11px;border-radius:999px}
+  .fresh.stale{background:var(--warn-bg);color:var(--warn)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+
+  .help{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+  details.help summary{cursor:pointer;font-weight:600;list-style:none}
+  details.help summary::-webkit-details-marker{display:none}
+  details.help summary::before{content:"▸ ";color:var(--muted)}
+  details.help[open] summary::before{content:"▾ "}
+  .help ol{margin:8px 0 0;padding-left:20px} .help li{margin:4px 0}
+
+  /* controls */
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .ctl label.k{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .seg button{border:none;background:transparent;color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+  .seg button.on{background:var(--brand);color:var(--brand-ink)}
+  input[type=range]{width:100%;accent-color:var(--brand)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;user-select:none}
+  .chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+  .val{font-weight:700;color:var(--brand)}
+  .switch{display:flex;align-items:center;gap:8px;cursor:pointer}
+
+  /* hero */
+  .hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .hero .price{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1}
+  .hero .bday{border-left:4px solid var(--accent)}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+  .badge.good{background:var(--good-bg);color:var(--good);border:none}
+  .badge.warn{background:var(--warn-bg);color:var(--warn);border:none}
+  .routeline{font-weight:700;font-size:15px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .actions .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .actions .btn.ghost{background:transparent}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+
+  /* table */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:600px}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  td.routecol{white-space:normal;min-width:150px}
+  th.starcol,td.starcol{width:30px;padding:4px 0 4px 6px;text-align:center}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);cursor:pointer;user-select:none;background:var(--panel2);position:sticky;top:0}
+  th.sorted::after{content:" ▾"} th.sorted.asc::after{content:" ▴"}
+  tr:hover td{background:var(--panel2)}
+  .star{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:2px 4px;border-radius:6px}
+  .star:hover{color:var(--warn)}
+  .star.on{color:var(--warn)}
+  tr.starred td{background:var(--warn-bg)}
+  tr.starred:hover td{background:var(--warn-bg)}
+  td.price{font-weight:800}
+  .rowbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 9px;cursor:pointer;font-weight:600;font-size:12px}
+
+  /* calendar */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal .cell{border-radius:8px;padding:6px 4px;text-align:center;font-size:12px;min-height:46px;border:1px solid transparent;cursor:pointer}
+  .cal .cell .d{font-weight:700} .cal .cell .p{font-size:11px}
+  .cal .dow{font-weight:700;color:var(--muted);text-align:center;font-size:11px;padding:2px}
+  .cal .empty{background:transparent;cursor:default}
+
+  /* heatmap matrix */
+  .hm{overflow-x:auto}
+  .hm table{min-width:520px}
+  .hm td,.hm th{white-space:nowrap;text-align:center;padding:6px 8px;font-size:12px;border:1px solid var(--line)}
+  .hm .cellp{font-weight:700;border-radius:6px;cursor:pointer}
+  .legend{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .legend .sw{width:16px;height:12px;border-radius:3px;display:inline-block}
+
+  /* itinerary modal */
+  .modal{position:fixed;inset:0;background:rgba(6,10,18,.55);display:none;align-items:flex-start;justify-content:center;padding:20px;z-index:50;overflow:auto}
+  .modal.open{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;padding:18px;box-shadow:var(--shadow)}
+  .leg{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--panel2)}
+  .seg-row{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+  .seg-row .time{font-weight:700;min-width:44px}
+  .lay{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin:4px 0 4px 54px;padding:4px 9px;border-radius:8px;width:fit-content}
+  .lay.ok{background:var(--good-bg);color:var(--good)}
+  .lay.tight{background:var(--warn-bg);color:var(--warn)}
+  .lay.dom{background:var(--panel);color:var(--muted);border:1px dashed var(--line)}
+  .x{float:right;cursor:pointer;font-size:20px;line-height:1;color:var(--muted);border:none;background:none}
+
+  .empty-note{padding:22px;text-align:center;color:var(--muted)}
+  .foot{margin-top:26px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  .previewbanner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
+  @media (max-width:640px){
+    h1{font-size:22px}
+    .hero .price{font-size:32px}
+    .cal .cell{min-height:42px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <span id="fresh" class="fresh"><span class="dot"></span><span id="freshTxt"></span></span>
+    <button class="btn" id="langBtn">🌍 PT / EN</button>
+    <button class="btn" id="themeBtn">🌗 <span data-t="theme"></span></button>
+  </div>
+
+  <div id="previewBanner" class="previewbanner"></div>
+
+  <a class="btn" href="/roundtrip.html" style="display:inline-block;margin-bottom:10px;text-decoration:none">↔ Ida e volta / Round trip →</a>
+  <h1 id="title"></h1>
+  <p class="muted" id="subtitle"></p>
+  <p class="small" id="paxline"></p>
+
+  <details class="help" id="howHelp">
+    <summary data-t="howTitle"></summary>
+    <div id="howBody"></div>
+  </details>
+
+  <!-- CONTROLS -->
+  <div class="panel">
+    <div class="controls">
+      <div class="ctl">
+        <label class="k" data-t="kindLbl"></label>
+        <div class="seg" id="kindSeg">
+          <button data-kind="all" class="on" data-t="kAll"></button>
+          <button data-kind="oneway" data-t="kOneway"></button>
+          <button data-kind="roundtrip" data-t="kRound"></button>
+        </div>
+        <div class="tiny muted" style="margin-top:6px" data-t="kHint"></div>
+      </div>
+      <div class="ctl">
+        <label class="k" data-t="comfortLbl"></label>
+        <input type="range" id="comfort" min="1" max="5" step="0.5" value="2">
+        <div class="small muted"><span data-t="comfortMin"></span>: <span class="val" id="comfortVal"></span> · <span data-t="singleTicket"></span></div>
+      </div>
+      <div class="ctl">
+        <label class="switch"><input type="checkbox" id="onlyComfort"> <span data-t="onlyComfort"></span></label>
+        <label class="switch" style="margin-top:8px"><input type="checkbox" id="directish"> <span data-t="fewStops"></span></label>
+        <label class="switch" style="margin-top:8px"><input type="checkbox" id="onlyStarred"> <span id="onlyStarredTxt"></span></label>
+      </div>
+      <div class="ctl">
+        <label class="k" data-t="maxPrice"></label>
+        <input type="range" id="maxPrice" min="300" max="4000" step="50" value="4000">
+        <div class="small muted"><span data-t="upTo"></span> <span class="val" id="maxPriceVal"></span></div>
+      </div>
+      <div class="ctl" style="grid-column:1/-1">
+        <label class="k" data-t="origins"></label>
+        <div class="chips" id="originChips"></div>
+        <label class="k" style="margin-top:10px" data-t="dests"></label>
+        <div class="chips" id="destChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <h2 data-t="bestNow"></h2>
+  <div class="card hero" id="hero"></div>
+
+  <!-- VIEWS -->
+  <h2 data-t="explore"></h2>
+  <div class="tabs" id="tabs">
+    <button class="btn tab on" data-view="table" data-t="vTable"></button>
+    <button class="btn tab" data-view="cal" data-t="vCal"></button>
+    <button class="btn tab" data-view="heat" data-t="vHeat"></button>
+  </div>
+  <div id="viewBox"></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ============================ config ============================
+   Travellers shown on the page and sent to Booking.com. The collector has its
+   own ADULTS / INFANTS variables: keep both in step. Airports are in ORIGINS
+   and DESTS further down. */
+const PAX = {adults:1, infants:0};
+
+/* ============================ i18n ============================ */
+const I18N = {
+  pt:{
+    theme:"Tema", title:"✈️ Voos só de ida para o Brasil",
+    subtitle:"Preços de voos só de ida — de Düsseldorf, Colônia, Frankfurt, Amsterdã, Bruxelas ou Luxemburgo para Joinville, Navegantes, Florianópolis ou Curitiba — com saída a partir de hoje. Comparamos passagens só de ida com ida e volta (usando só a ida), porque às vezes ida e volta sai mais barato. Sinalizamos conexões arriscadas (apertadas ou com troca de aeroporto).",
+    pax:"👤 "+PAX.adults+" adulto(s)"+(PAX.infants?" + "+PAX.infants+" bebê(s) de colo":"")+" · ➡️ Só a ida · 🗓️ Saídas de hoje em diante",
+    kindLbl:"Tipo de passagem", kAll:"Todas", kOneway:"Só ida", kRound:"Ida e volta",
+    kHint:"Ida e volta = compramos ida e volta (volta 14 dias depois) e só usamos a ida.",
+    tOneway:"só ida", tRound:"ida+volta", colType:"Passagem",
+    cmpOneway:"Só ida mais barata", cmpRound:"Ida e volta mais barata (volta não usada)", cmpSave:d=>"ida e volta economiza "+d, cmpNone:"—",
+    roundNote:d=>"Passagem de ida e volta — a volta ("+d+") não será usada. Atenção: algumas companhias cancelam a volta se a ida não for voada, mas aqui voamos a ida normalmente.",
+    totalNoteRound:"preço total, ida e volta (só usamos a ida)",
+    priceOnly:"Só o preço (lido do calendário do Google Flights) — abra o Google Flights para ver horários e conexões.",
+    howTitle:"ℹ️ Como esta página se atualiza (e o que checamos)",
+    howBody:`<ol>
+      <li>Uma tarefa automática roda <b>todos os dias</b> na nuvem (Railway).</li>
+      <li>Ela busca passagens <b>só de ida</b> e <b>ida e volta</b> (volta 14 dias depois, que não será usada) nas rotas configuradas. Todos os dias das <b>próximas 3 semanas</b>, depois uma data por semana até ~3 meses.</li>
+      <li>Para cada data guarda as opções mais baratas: <b>preço, itinerário completo, tempo de cada conexão, duração total e link de reserva</b>.</li>
+      <li>Datas que já passaram somem sozinhas; a busca gira pelas rotas e datas mais antigas primeiro.</li>
+    </ol>`,
+    comfortLbl:"Conforto das conexões", comfortMin:"Mín. no hub intercontinental", singleTicket:"sinaliza conexões arriscadas",
+    onlyComfort:"Só conexões seguras (sem troca de aeroporto)", fewStops:"Menos paradas (máx. 1)", onlyStarred:n=>"★ Só favoritos ("+n+")", starOn:"Marcar como favorito", starOff:"Remover dos favoritos", starsGone:n=>n+" favorito(s) não aparece(m) mais nos dados atuais.", noStars:"Nenhum favorito ainda. Toque na ☆ de um voo para guardá-lo aqui.", starFail:"Não foi possível salvar o favorito. Tente de novo.", airportChange:"troca de aeroporto",
+    maxPrice:"Preço máximo (total)", upTo:"até",
+    origins:"Cidades de saída", dests:"Destinos no Brasil",
+    bestNow:"💶 Ida mais barata agora", explore:"🔎 Explorar datas",
+    vTable:"📋 Melhores voos", vCal:"🗓️ Calendário", vHeat:"🔥 Rota × semana",
+    colRoute:"Rota", colOut:"Sai", colStops:"Paradas", colDur:"Duração", colLay:"Menor conexão", colPrice:"Preço",
+    stops:s=>s===0?"direto":s+(s===1?" parada":" paradas"),
+    view:"Ver itinerário", book:"Reservar voo", gflights:"Google Flights", bookAt:n=>"Reservar no "+n, checkGF:"Ver preços no Google Flights",
+    viaSeller:n=>"menor preço via "+n, airlineDirect:(a,p)=>a+" direto: "+p, cheapestSeller:"menor preço entre vendedores (agências inclusas) — direto na companhia costuma custar 10–30% mais", noAirline:"companhia não vende direto esta tarifa",
+    totalNote:"preço total, só ida", leave:"sai", arrive:"chega",
+    outbound:"Ida", layoverIn:"Conexão em", tight:"apertada", ok:"ok", domestic:"doméstica",
+    noResults:"Nenhum voo encontrado com estes filtros. Tente afrouxar o preço ou o conforto das conexões.",
+    heatHint:"Cada célula = preço mais barato daquela rota para sair naquela semana. Verde = mais barato.",
+    calHint:"Cada dia mostra o voo só de ida mais barato saindo naquela data (respeitando os filtros).",
+    weekOf:"sem.", cheap:"mais barato", exp:"mais caro", updated:d=>"Atualizado há "+d, justNow:"agora",
+    previewMsg:"Ainda sem dados ao vivo — a coleta diária está preenchendo os preços. Volte em breve.",
+    dow:["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"],
+    months:["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"],
+    foot:"Preços podem mudar a qualquer momento — sempre confirme no link antes de reservar."
+  },
+  en:{
+    theme:"Theme", title:"✈️ One-way flights to Brazil",
+    subtitle:"One-way flight prices — from Düsseldorf, Cologne, Frankfurt, Amsterdam, Brussels or Luxembourg to Joinville, Navegantes, Florianópolis or Curitiba — departing from today on. We compare one-way tickets with round trips where we only fly the outbound, since a round trip is sometimes cheaper. Risky connections (tight, or with an airport change) are flagged.",
+    pax:"👤 "+PAX.adults+" adult(s)"+(PAX.infants?" + "+PAX.infants+" lap infant(s)":"")+" · ➡️ Outbound only · 🗓️ Departures from today on",
+    kindLbl:"Ticket type", kAll:"All", kOneway:"One way", kRound:"Round trip",
+    kHint:"Round trip = buy a return ticket (back 14 days later) and only fly the outbound.",
+    tOneway:"one way", tRound:"round trip", colType:"Ticket",
+    cmpOneway:"Cheapest one way", cmpRound:"Cheapest round trip (return unused)", cmpSave:d=>"round trip saves "+d, cmpNone:"—",
+    roundNote:d=>"Round-trip ticket — the return ("+d+") won't be used. Note: some airlines cancel the return if the outbound isn't flown, but here we fly the outbound as booked.",
+    totalNoteRound:"total price, round trip (outbound only used)",
+    priceOnly:"Price only (read from the Google Flights calendar) — open Google Flights for times and connections.",
+    howTitle:"ℹ️ How this page updates (and what we check)",
+    howBody:`<ol>
+      <li>An automated task runs <b>every day</b> in the cloud (Railway).</li>
+      <li>It searches <b>one-way</b> and <b>round-trip</b> tickets (return 14 days later, which stays unused) on the configured routes. Every day for the <b>next 3 weeks</b>, then one date a week up to ~3 months.</li>
+      <li>Per date it stores the cheapest options: <b>price, full itinerary, each layover length, total travel time and a booking link</b>.</li>
+      <li>Past dates drop off automatically; the search rotates through the stalest routes and dates first.</li>
+    </ol>`,
+    comfortLbl:"Connection comfort", comfortMin:"Min. at intercontinental hub", singleTicket:"flags risky connections",
+    onlyComfort:"Safer connections only (no airport change)", fewStops:"Fewer stops (max 1)", onlyStarred:n=>"★ Starred only ("+n+")", starOn:"Star this flight", starOff:"Remove star", starsGone:n=>n+" starred flight(s) no longer appear in the current data.", noStars:"No starred flights yet. Tap the ☆ on a flight to keep it here.", starFail:"Couldn't save the star. Please try again.", airportChange:"airport change",
+    maxPrice:"Max price (total)", upTo:"up to",
+    origins:"Departure cities", dests:"Brazil destinations",
+    bestNow:"💶 Cheapest one-way right now", explore:"🔎 Explore dates",
+    vTable:"📋 Best flights", vCal:"🗓️ Calendar", vHeat:"🔥 Route × week",
+    colRoute:"Route", colOut:"Leave", colStops:"Stops", colDur:"Duration", colLay:"Min connection", colPrice:"Price",
+    stops:s=>s===0?"direct":s+(s===1?" stop":" stops"),
+    view:"View itinerary", book:"Book flight", gflights:"Google Flights", bookAt:n=>"Book at "+n, checkGF:"See prices on Google Flights",
+    viaSeller:n=>"cheapest via "+n, airlineDirect:(a,p)=>a+" direct: "+p, cheapestSeller:"cheapest seller incl. online agencies — booking with the airline is often 10–30% more", noAirline:"airline doesn't sell this fare directly",
+    totalNote:"total price, one way", leave:"leave", arrive:"arrive",
+    outbound:"Flight", layoverIn:"Layover in", tight:"tight", ok:"ok", domestic:"domestic",
+    noResults:"No flights match these filters. Try loosening price or connection comfort.",
+    heatHint:"Each cell = cheapest price on that route for departures that week. Green = cheaper.",
+    calHint:"Each day shows the cheapest one-way flight leaving on that date (respecting filters).",
+    weekOf:"wk", cheap:"cheaper", exp:"pricier", updated:d=>"Updated "+d+" ago", justNow:"just now",
+    previewMsg:"No live data yet — the daily collector is filling in prices. Check back soon.",
+    dow:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+    months:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    foot:"Prices can change any time — always confirm on the link before booking."
+  }
+};
+let LANG='pt'; try{LANG=localStorage.getItem('lang')||'pt';}catch(e){}
+const t = k => I18N[LANG][k];
+
+const ORIGINS = [
+  {code:"DUS",city:{pt:"Düsseldorf",en:"Düsseldorf"}},
+  {code:"CGN",city:{pt:"Colônia",en:"Cologne"}},
+  {code:"FRA",city:{pt:"Frankfurt",en:"Frankfurt"}},
+  {code:"AMS",city:{pt:"Amsterdã",en:"Amsterdam"}},
+  {code:"BRU",city:{pt:"Bruxelas",en:"Brussels"}},
+  {code:"LUX",city:{pt:"Luxemburgo",en:"Luxembourg"}},
+];
+const DESTS = [
+  {code:"JOI",city:{pt:"Joinville",en:"Joinville"}},
+  {code:"NVT",city:{pt:"Navegantes",en:"Navegantes"}},
+  {code:"FLN",city:{pt:"Florianópolis",en:"Florianópolis"}},
+  {code:"CWB",city:{pt:"Curitiba",en:"Curitiba"}},
+  {code:"GRU",city:{pt:"São Paulo",en:"São Paulo"}},
+];
+
+// Real data comes from GET /api/prices (filled by the daily collector). Until
+// it loads — or while it's empty — we show a labelled empty state.
+let APP = {meta:{lastUpdated:null,preview:true},routeData:{}};
+
+/* ============================ helpers ============================ */
+const TODAY = new Date().toISOString().slice(0,10);
+const fmtEur = n => new Intl.NumberFormat(LANG==='pt'?'pt-BR':'en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+function fmtDur(sec){const h=Math.floor(sec/3600),m=Math.round((sec%3600)/60);return h+"h"+(m?" "+m+"m":"");}
+function dateLabel(iso){const d=new Date(iso+'T00:00:00Z');return d.getUTCDate()+" "+I18N[LANG].months[d.getUTCMonth()];}
+function dowLabel(iso){const d=new Date(iso+'T00:00:00Z');return I18N[LANG].dow[(d.getUTCDay()+6)%7];}
+function isoTime(iso){return iso?iso.slice(11,16):'';}
+function minIntlLayover(it){const a=it.out.layovers.filter(l=>l.intl).map(l=>l.sec);return a.length?Math.min(...a):Infinity;}
+// A layover is risky if it changes airports, or is a tight intercontinental connection.
+function legLayRisky(leg,i){const l=leg.layovers[i],a=leg.segs[i],b=leg.segs[i+1];
+  if(l.airportChange) return true; if(a&&b&&a.to!==b.from) return true; return l.intl && l.sec<state.comfort*3600;}
+function itinRisky(it){const leg=it.out;for(let i=0;i<leg.layovers.length;i++) if(legLayRisky(leg,i)) return true; return false;}
+function dk(){return document.documentElement.getAttribute('data-theme')==='dark'||(matchMedia('(prefers-color-scheme:dark)').matches&&document.documentElement.getAttribute('data-theme')!=='light');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ============================ state ============================ */
+const state={
+  kind:'all', comfort:2, onlyComfort:false, directish:false, onlyStarred:false, maxPrice:4000,
+  origins:new Set(ORIGINS.map(o=>o.code)), dests:new Set(DESTS.map(d=>d.code).filter(c=>c!=="GRU")),
+  view:'table', sortKey:'price', sortAsc:true
+};
+const kindOf=s=>(s&&s.kind)||'oneway';
+// Shared shortlist: ids are "ORG-DST|depIso-or-date|kind" so a star sticks to the
+// flight (not the price) and survives data refreshes. Stored on the server.
+let STARS=new Set();
+function starId(r){return r.key+'|'+((r.out&&r.out.depIso)||r.date)+'|'+r.kind;}
+function starBtn(r){const on=STARS.has(starId(r));return `<button class="star${on?' on':''}" data-star="${esc(starId(r))}" title="${esc(on?t('starOff'):t('starOn'))}" aria-pressed="${on}">${on?'★':'☆'}</button>`;}
+function toggleStar(id){
+  const on=!STARS.has(id); on?STARS.add(id):STARS.delete(id); renderAll(); refreshModalStar();
+  fetch('/api/stars',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,on})})
+    .then(r=>r.ok?r.json():Promise.reject()).then(d=>{STARS=new Set(d.stars);renderAll();refreshModalStar();})
+    .catch(()=>{on?STARS.delete(id):STARS.add(id);renderAll();refreshModalStar();alert(t('starFail'));});
+}
+function allTrips(kind){
+  kind=kind||state.kind;
+  const out=[];
+  for(const [key,R] of Object.entries(APP.routeData)){
+    if(!state.onlyStarred&&(!state.origins.has(R.oCode)||!state.dests.has(R.dCode))) continue;
+    const days=(R.variants&&R.variants.noBag&&R.variants.noBag.days)||{};
+    for(const [date,day] of Object.entries(days)){
+      if(date<TODAY) continue;
+      (day.samples||[]).forEach((s,idx)=>{
+        if(!s||!s.out) return;
+        if(kind!=='all'&&kindOf(s)!==kind) return;
+        const risky=itinRisky(s);
+        // "Starred only" shows the whole shortlist, ignoring the other filters.
+        if(state.onlyStarred){ if(!STARS.has(starId({key,date,out:s.out,kind:kindOf(s)}))) return; }
+        else{
+          if(s.price>state.maxPrice) return;
+          if(state.onlyComfort&&risky) return;
+          if(state.directish&&s.out.stops>1) return;
+        }
+        out.push({key,R,date,idx,...s,kind:kindOf(s),mlay:minIntlLayover(s),tight:risky,stops:s.out.stops});
+      });
+    }
+  }
+  return out;
+}
+function cheapest(list){return list.reduce((a,b)=>!a||b.price<a.price?b:a,null);}
+
+/* ============================ rendering ============================ */
+function applyStaticText(){
+  document.documentElement.lang=LANG==='pt'?'pt-BR':'en';
+  document.querySelectorAll('[data-t]').forEach(el=>{const k=el.getAttribute('data-t');if(typeof I18N[LANG][k]==='string')el.textContent=I18N[LANG][k];});
+  document.getElementById('title').textContent=t('title');
+  document.getElementById('subtitle').textContent=t('subtitle');
+  document.getElementById('paxline').textContent=t('pax');
+  document.getElementById('howBody').innerHTML=t('howBody');
+  document.getElementById('foot').textContent=t('foot');
+  const pb=document.getElementById('previewBanner');
+  if(APP.meta.preview){pb.textContent=t('previewMsg');pb.style.display='';}else pb.style.display='none';
+  document.title=t('title').replace('✈️ ','');
+  renderFresh();
+}
+function renderFresh(){
+  if(!APP.meta.lastUpdated){document.getElementById('fresh').classList.add('stale');document.getElementById('freshTxt').textContent='—';return;}
+  const h=Math.round((Date.now()-new Date(APP.meta.lastUpdated).getTime())/3600000);
+  document.getElementById('fresh').classList.toggle('stale',h>36);
+  document.getElementById('freshTxt').textContent=h<1?t('updated')(t('justNow')):t('updated')(h+"h");
+}
+function renderChips(){
+  document.getElementById('originChips').innerHTML=ORIGINS.map(o=>`<span class="chip${state.origins.has(o.code)?' on':''}" data-o="${o.code}">${o.city[LANG]}</span>`).join('');
+  document.getElementById('destChips').innerHTML=DESTS.map(d=>`<span class="chip${state.dests.has(d.code)?' on':''}" data-d="${d.code}">${d.city[LANG]}</span>`).join('');
+}
+function cityName(c){return typeof c==='string'?c:((c&&c[LANG])||(c&&c.pt)||(c&&c.en)||'');}
+function enName(c){return typeof c==='string'?c:((c&&c.en)||(c&&c.pt)||'');}
+function routeName(r){return cityName(r.R.origin)+" → "+cityName(r.R.dest);}
+function layBadge(r){
+  if(r.mlay===Infinity) return `<span class="badge good">✓</span>`;
+  return `<span class="badge ${r.tight?'warn':'good'}">${r.tight?'⚠︎':'✓'} ${fmtDur(r.mlay)}</span>`;
+}
+function openAttr(r){return `${r.key}|${r.date}|${r.idx}`;}
+function kindBadge(r){return r.kind==='roundtrip'?`<span class="badge warn">↔ ${t('tRound')}</span>`:`<span class="badge">→ ${t('tOneway')}</span>`;}
+function priceNote(r){return r.kind==='roundtrip'?t('totalNoteRound'):t('totalNote');}
+// Who sells at this price, and what the airline itself charges (when checked).
+// Seller info: for the top deals we read every seller on Google's booking page
+// (r.sellers = [{name,price,airline}] cheapest first). Everything else is the
+// cheapest-seller price from Google's results list.
+function sellerNote(r){
+  if(!r.sellers||!r.sellers.length) return t('cheapestSeller');
+  const parts=r.sellers.slice(0,3).map(x=>esc(x.name)+' '+fmtEur(x.price));
+  const air=r.sellers.find(x=>x.airline);
+  parts.push(air?esc(t('airlineDirect')(air.name,fmtEur(air.price))):t('noAirline'));
+  return parts.join(' · ');
+}
+// Booking.com search for this exact route/date with the configured passengers.
+function bookingComUrl(r){
+  const o=r.R.oCode, d=r.R.dCode;
+  return `https://flights.booking.com/flights/${o}.AIRPORT-${d}.AIRPORT/?type=ONEWAY&adults=${PAX.adults}&children=0&infants=${PAX.infants}&cabinClass=ECONOMY&sort=CHEAPEST&depart=${r.date}&from=${o}.AIRPORT&to=${d}.AIRPORT&locale=${LANG==='pt'?'pt-br':'en-gb'}&salesCurrency=EUR&customerCurrency=EUR`;
+}
+function bookBtn(r,cls){return `<a class="btn ${cls}" href="${esc(bookingComUrl(r))}" target="_blank" rel="noopener">${esc(t('bookAt')('Booking.com'))}</a>`;}
+// One-way vs round-trip head-to-head under the current filters.
+function compareHtml(){
+  const ow=cheapest(allTrips('oneway')), rt=cheapest(allTrips('roundtrip'));
+  if(!ow&&!rt) return '';
+  const cell=(lbl,r)=>`<div><div class="tiny muted">${lbl}</div>${r?`<span class="routeline" style="cursor:pointer" data-open='${openAttr(r)}'>${fmtEur(r.price)}</span> <span class="tiny muted">${r.R.oCode}→${r.R.dCode} · ${dateLabel(r.date)}</span>`:`<span class="muted">${t('cmpNone')}</span>`}</div>`;
+  const save=(ow&&rt&&rt.price<ow.price)?`<span class="badge good">${t('cmpSave')(fmtEur(ow.price-rt.price))}</span>`:'';
+  return `<div class="row" style="width:100%;gap:22px;border-top:1px solid var(--line);padding-top:10px;align-items:center">${cell(t('cmpOneway'),ow)}${cell(t('cmpRound'),rt)}${save}</div>`;
+}
+function stopsTxt(n){return n==null?'—':t('stops')(n);}
+function carriers(r){return [...new Set((r.out.segs||[]).map(s=>s.carrierName).filter(Boolean))].join(' + ');}
+
+function renderHero(){
+  const best=cheapest(allTrips()), box=document.getElementById('hero');
+  if(!best){box.innerHTML=`<div class="empty-note">${state.onlyStarred?t('noStars'):t('noResults')}</div>`;return;}
+  box.innerHTML=`
+    <div class="grow">
+      <div class="routeline">${starBtn(best)} ${routeName(best)}</div>
+      <div class="small muted">${t('leave')} <b>${dowLabel(best.date)} ${dateLabel(best.date)}</b>${best.out.depIso?' · '+isoTime(best.out.depIso):''} · ${esc(carriers(best))}</div>
+      <div class="row" style="margin-top:8px">
+        ${kindBadge(best)}
+        <span class="badge">${stopsTxt(best.stops)}</span>
+        ${best.out.durSec?`<span class="badge">⏱ ${fmtDur(best.out.durSec)}</span>`:''}
+        ${layBadge(best)}
+      </div>
+      <div class="actions">
+        <button class="btn primary" data-open='${openAttr(best)}'>${t('view')}</button>
+        ${bookBtn(best,'ghost')}
+      </div>
+    </div>
+    <div style="text-align:right"><div class="price">${fmtEur(best.price)}</div><div class="small muted">${priceNote(best)}</div><div class="tiny muted" style="max-width:260px">${sellerNote(best)}</div></div>
+    ${compareHtml()}`;
+}
+function renderTable(){
+  const list=allTrips(), key=state.sortKey, asc=state.sortAsc?1:-1;
+  list.sort((a,b)=>{let va,vb;
+    if(key==='route'){va=routeName(a);vb=routeName(b);}
+    else if(key==='out'){va=a.date+(a.out.depIso||'');vb=b.date+(b.out.depIso||'');}
+    else if(key==='stops'){va=a.stops;vb=b.stops;}
+    else if(key==='type'){va=a.kind;vb=b.kind;}
+    else if(key==='dur'){va=a.out.durSec;vb=b.out.durSec;}
+    else if(key==='lay'){va=a.mlay;vb=b.mlay;}
+    else{va=a.price;vb=b.price;}
+    return va>vb?asc:va<vb?-asc:0;});
+  const top=list.slice(0,150);
+  if(!top.length) return `<div class="card"><div class="empty-note">${state.onlyStarred?t('noStars'):t('noResults')}</div></div>`+starsGoneNote(list);
+  const th=(k,l)=>`<th data-sort="${k}" class="${state.sortKey===k?'sorted '+(state.sortAsc?'asc':''):''}">${l}</th>`;
+  return `<div class="tblwrap"><table><thead><tr><th class="starcol"></th>
+      ${th('route',t('colRoute'))}${th('out',t('colOut'))}${th('type',t('colType'))}${th('stops',t('colStops'))}${th('dur',t('colDur'))}
+      ${th('lay',t('colLay'))}${th('price',t('colPrice'))}<th></th></tr></thead><tbody>
+    ${top.map(r=>`<tr class="${STARS.has(starId(r))?'starred':''}">
+      <td class="starcol">${starBtn(r)}</td>
+      <td class="routecol">${routeName(r)}<div class="tiny muted">${esc(carriers(r))}</div></td>
+      <td>${dowLabel(r.date)} ${dateLabel(r.date)}${r.out.depIso?' <span class="tiny muted">'+isoTime(r.out.depIso)+'</span>':''}</td>
+      <td>${kindBadge(r)}</td><td>${stopsTxt(r.stops)}</td><td>${r.out.durSec?fmtDur(r.out.durSec):'—'}</td>
+      <td>${r.mlay===Infinity?'—':`<span style="color:${r.tight?'var(--warn)':'var(--ink)'}">${r.tight?'⚠︎ ':''}${fmtDur(r.mlay)}</span>`}</td>
+      <td class="price">${fmtEur(r.price)}${r.sellers&&r.sellers[0]?`<div class="tiny muted" style="font-weight:400">${esc(r.sellers[0].name)}</div>`:""}</td>
+      <td><button class="rowbtn" data-open='${openAttr(r)}'>${t('view')}</button></td></tr>`).join('')}
+    </tbody></table></div><div class="small muted" style="margin-top:8px">${top.length} / ${list.length}</div>`+starsGoneNote(list);
+}
+function colorFor(price,min,max){
+  if(max<=min) return dk()?'hsl(140 55% 22%)':'hsl(140 65% 85%)';
+  const r=(price-min)/(max-min), hue=Math.round(140-140*r);
+  return `hsl(${hue} ${dk()?'55%':'65%'} ${dk()?'22%':'85%'})`;
+}
+function legend(mn,mx){return `<div class="legend"><span class="sw" style="background:${colorFor(mn,mn,mx)}"></span>${t('cheap')} ${fmtEur(mn)}
+   <span class="sw" style="background:${colorFor(mx,mn,mx)}"></span>${t('exp')} ${fmtEur(mx)}</div>`;}
+function renderCalendar(){
+  const list=allTrips();
+  if(!list.length) return `<div class="card"><div class="empty-note">${t('noResults')}</div></div>`;
+  const byDay={};
+  for(const r of list){ if(!byDay[r.date]||r.price<byDay[r.date].price) byDay[r.date]=r; }
+  const prices=Object.values(byDay).map(r=>r.price),mn=Math.min(...prices),mx=Math.max(...prices);
+  const lastIso=Object.keys(byDay).sort().pop();
+  let html=`<div class="card"><div class="small muted" style="margin-bottom:8px">${t('calHint')}</div>`;
+  // Months from the first through the last month with data.
+  const firstIso=Object.keys(byDay).sort()[0];
+  let y=+firstIso.slice(0,4), m=+firstIso.slice(5,7);
+  const ly=+lastIso.slice(0,4), lm=+lastIso.slice(5,7);
+  while(y<ly||(y===ly&&m<=lm)){
+    const first=new Date(Date.UTC(y,m-1,1)), startDow=(first.getUTCDay()+6)%7, dim=new Date(Date.UTC(y,m,0)).getUTCDate();
+    html+=`<div style="margin:10px 0 4px;font-weight:700">${I18N[LANG].months[m-1]} ${y}</div><div class="cal">`;
+    for(const d of I18N[LANG].dow) html+=`<div class="dow">${d}</div>`;
+    for(let i=0;i<startDow;i++) html+=`<div class="cell empty"></div>`;
+    for(let d=1;d<=dim;d++){
+      const iso=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, r=byDay[iso];
+      if(iso<TODAY) html+=`<div class="cell empty" style="color:var(--muted);opacity:.4"><div class="d">${d}</div></div>`;
+      else if(r) html+=`<div class="cell" style="background:${colorFor(r.price,mn,mx)};color:${dk()?'#eef':'#122'}" data-open='${openAttr(r)}'><div class="d">${d}</div><div class="p">${fmtEur(r.price)}</div></div>`;
+      else html+=`<div class="cell" style="background:var(--panel2);color:var(--muted)"><div class="d">${d}</div><div class="p">—</div></div>`;
+    }
+    html+=`</div>`;
+    m++; if(m>12){m=1;y++;}
+  }
+  return html+legend(mn,mx)+`</div>`;
+}
+function weekStart(iso){const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
+function renderHeat(){
+  const list=allTrips();
+  if(!list.length) return `<div class="card"><div class="empty-note">${t('noResults')}</div></div>`;
+  const weeks=[...new Set(list.map(r=>weekStart(r.date)))].sort(), cell={};
+  const routes=[...new Set(list.map(r=>r.key))].sort();
+  for(const r of list){const k=r.key+"|"+weekStart(r.date);if(!cell[k]||r.price<cell[k].price)cell[k]=r;}
+  const prices=Object.values(cell).map(r=>r.price),mn=Math.min(...prices),mx=Math.max(...prices);
+  let html=`<div class="card"><div class="small muted" style="margin-bottom:8px">${t('heatHint')}</div><div class="hm"><table><thead><tr><th>${t('colRoute')}</th>${weeks.map(w=>`<th>${t('weekOf')} ${dateLabel(w)}</th>`).join('')}</tr></thead><tbody>`;
+  for(const k of routes){
+    const R=APP.routeData[k];
+    html+=`<tr><th style="text-align:left">${R.oCode} → ${R.dCode}</th>`;
+    for(const w of weeks){const r=cell[k+"|"+w];
+      if(r) html+=`<td class="cellp" style="background:${colorFor(r.price,mn,mx)};color:${dk()?'#eef':'#122'}" data-open='${openAttr(r)}'>${fmtEur(r.price)}</td>`;
+      else html+=`<td style="color:var(--muted)">·</td>`;}
+    html+=`</tr>`;
+  }
+  return html+`</tbody></table></div>${legend(mn,mx)}</div>`;
+}
+function starsGoneNote(list){
+  if(!state.onlyStarred) return '';
+  const shown=new Set(list.map(starId));
+  const gone=[...STARS].filter(id=>!shown.has(id)&&id.split('|')[1].slice(0,10)>=TODAY&&(state.kind==='all'||id.endsWith('|'+state.kind))).length;
+  return gone?`<div class="small muted" style="margin-top:6px">${t('starsGone')(gone)}</div>`:'';
+}
+function renderView(){document.getElementById('viewBox').innerHTML=state.view==='table'?renderTable():state.view==='cal'?renderCalendar():renderHeat();}
+
+function findTrip(key,date,idx){
+  const R=APP.routeData[key], day=R.variants.noBag.days[date], s=day.samples[idx];
+  return {R,date,...s,kind:kindOf(s)};
+}
+function legHtml(leg,title){
+  // Price-only entry (read from the Google Flights calendar): no itinerary to show.
+  if(!leg.segs||!leg.segs.length) return `<div class="leg"><div style="font-weight:700;margin-bottom:6px">${title}</div><div class="tiny muted">${t('priceOnly')}</div></div>`;
+  let h=`<div class="leg"><div style="font-weight:700;margin-bottom:6px">${title} · ${dateLabel(leg.depIso.slice(0,10))} · ${fmtDur(leg.durSec)} · ${t('stops')(leg.stops)}</div>`;
+  leg.segs.forEach((s,i)=>{
+    const td=isoTime(s.depIso), ta=isoTime(s.arrIso), times=(td||ta)?` · ${td}–${ta}`:'';
+    h+=`<div class="seg-row"><div class="time">${td||'•'}</div><div>
+      <div><b>${esc(s.from)}</b> ${esc(s.fromCity)} → <b>${esc(s.to)}</b> ${esc(s.toCity)}</div>
+      <div class="tiny muted">${esc(s.carrierName)} ${esc(s.flightNo)}${times}</div></div></div>`;
+    const lay=leg.layovers[i];
+    if(lay){
+      const a=leg.segs[i],b=leg.segs[i+1];
+      const change = lay.airportChange || (a&&b&&a.to!==b.from);
+      const tightIntl = lay.intl && lay.sec<state.comfort*3600;
+      const risky = change||tightIntl;
+      const cls = risky?'tight':(!lay.intl?'dom':'ok');
+      const tag = change? t('airportChange') : tightIntl? t('tight') : (!lay.intl? t('domestic') : t('ok'));
+      const chg = (change && a&&b&&a.to!==b.from) ? ` (${esc(a.to)}→${esc(b.from)})` : '';
+      h+=`<div class="lay ${cls}">${risky?'⚠︎':cls==='dom'?'•':'✓'} ${t('layoverIn')} ${esc(lay.city)}${chg}: ${fmtDur(lay.sec)} (${tag})</div>`;}
+  });
+  return h+`</div>`;
+}
+function openModal(key,date,idx){
+  const r=findTrip(key,date,idx);
+  document.getElementById('sheet').innerHTML=`
+    <button class="x" id="closeX">×</button>
+    <div class="routeline"><span id="modalStar">${starBtn(Object.assign({key},r))}</span> ${cityName(r.R.origin)} → ${cityName(r.R.dest)}</div>
+    <div class="small muted">${t('leave')} ${dowLabel(date)} ${dateLabel(date)}${r.out.arrIso?' · '+t('arrive')+' '+dateLabel(r.out.arrIso.slice(0,10))+' '+isoTime(r.out.arrIso):''}</div>
+    <div class="price" style="margin:8px 0">${fmtEur(r.price)} <span class="small muted" style="font-weight:400">${priceNote(r)}</span><div class="tiny muted" style="font-weight:400">${sellerNote(r)}</div></div>
+    ${r.kind==='roundtrip'&&r.returnDate?`<div class="lay tight" style="margin:6px 0;width:auto">↔ ${t('roundNote')(dateLabel(r.returnDate))}</div>`:''}
+    ${legHtml(r.out,t('outbound'))}
+    <div class="actions">${bookBtn(r,'primary')}
+      <a class="btn ghost" href="${esc(gflights(r))}" target="_blank" rel="noopener">${t('gflights')}</a></div>`;
+  document.getElementById('modal').classList.add('open');
+  MODAL_TRIP=Object.assign({key},r);
+  document.getElementById('closeX').onclick=()=>document.getElementById('modal').classList.remove('open');
+}
+let MODAL_TRIP=null;
+function refreshModalStar(){const el=document.getElementById('modalStar');if(el&&MODAL_TRIP)el.innerHTML=starBtn(MODAL_TRIP);}
+function gflights(r){
+  if(r.kind==='roundtrip'&&r.returnDate) return "https://www.google.com/travel/flights?q="+encodeURIComponent(`Flights to ${enName(r.R.dest)} from ${enName(r.R.origin)} on ${r.date} through ${r.returnDate}`);
+  return "https://www.google.com/travel/flights?q="+encodeURIComponent(`One way flights to ${enName(r.R.dest)} from ${enName(r.R.origin)} on ${r.date}`);
+}
+
+function renderAll(){renderChips();renderHero();renderView();const el=document.getElementById('onlyStarredTxt');if(el)el.textContent=t('onlyStarred')(STARS.size);}
+function refreshLabels(){
+  document.getElementById('comfortVal').textContent=state.comfort+"h";
+  document.getElementById('maxPriceVal').textContent=fmtEur(state.maxPrice);
+}
+
+/* ============================ events ============================ */
+function store(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+try{if(localStorage.getItem('theme')) document.documentElement.setAttribute('data-theme',localStorage.getItem('theme'));}catch(e){}
+document.getElementById('themeBtn').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme');const now=cur==='dark'?'light':cur==='light'?'dark':(dk()?'light':'dark');document.documentElement.setAttribute('data-theme',now);store('theme',now);renderView();renderHero();};
+document.getElementById('langBtn').onclick=()=>{LANG=LANG==='pt'?'en':'pt';store('lang',LANG);applyStaticText();refreshLabels();renderAll();};
+document.getElementById('kindSeg').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;state.kind=b.dataset.kind;document.querySelectorAll('#kindSeg button').forEach(x=>x.classList.toggle('on',x===b));renderAll();});
+document.getElementById('comfort').addEventListener('input',e=>{state.comfort=+e.target.value;refreshLabels();renderAll();});
+document.getElementById('onlyComfort').addEventListener('change',e=>{state.onlyComfort=e.target.checked;renderAll();});
+document.getElementById('directish').addEventListener('change',e=>{state.directish=e.target.checked;renderAll();});
+document.getElementById('onlyStarred').addEventListener('change',e=>{state.onlyStarred=e.target.checked;renderAll();});
+// Star buttons sit inside clickable rows/cards, so catch them first (capture phase).
+document.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;e.stopPropagation();e.preventDefault();toggleStar(b.dataset.star);},true);
+document.getElementById('maxPrice').addEventListener('input',e=>{state.maxPrice=+e.target.value;refreshLabels();renderAll();});
+document.getElementById('originChips').addEventListener('click',e=>{const c=e.target.closest('[data-o]');if(!c)return;const code=c.dataset.o;state.origins.has(code)?state.origins.delete(code):state.origins.add(code);if(!state.origins.size)state.origins.add(code);renderAll();});
+document.getElementById('destChips').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;const code=c.dataset.d;state.dests.has(code)?state.dests.delete(code):state.dests.add(code);if(!state.dests.size)state.dests.add(code);renderAll();});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;state.view=b.dataset.view;document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.toggle('on',x===b));renderView();});
+function onOpen(e){const op=e.target.closest('[data-open]');if(op){const [k,d,i]=op.dataset.open.split('|');openModal(k,d,+i);return true;}return false;}
+document.getElementById('viewBox').addEventListener('click',e=>{
+  const th=e.target.closest('th[data-sort]');
+  if(th){const k=th.dataset.sort;if(state.sortKey===k)state.sortAsc=!state.sortAsc;else{state.sortKey=k;state.sortAsc=true;}renderView();return;}
+  onOpen(e);});
+document.getElementById('hero').addEventListener('click',onOpen);
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')e.target.classList.remove('open');});
+
+/* ============================ boot ============================ */
+const PREVIEW = APP;
+function hasData(rd){
+  for(const R of Object.values(rd||{})) for(const v of Object.values(R.variants||{}))
+    for(const day of Object.values(v.days||{})) for(const s of (day.samples||[])) if(s&&s.out) return true;
+  return false;
+}
+// Size the price slider to the data so no fare is hidden by default.
+function fitPriceSlider(){
+  let hi=0;
+  for(const R of Object.values(APP.routeData||{})) for(const v of Object.values(R.variants||{}))
+    for(const day of Object.values(v.days||{})) for(const s of (day.samples||[])) if(s&&s.price>hi) hi=s.price;
+  const el=document.getElementById('maxPrice'), max=Math.max(4000,Math.ceil(hi/100)*100);
+  el.max=max; el.value=max; state.maxPrice=max;
+}
+function boot(){fitPriceSlider();applyStaticText();refreshLabels();renderAll();}
+fetch('/api/stars').then(r=>r.json()).then(d=>{STARS=new Set((d&&d.stars)||[]);if(Object.keys(APP.routeData||{}).length)renderAll();}).catch(()=>{});
+fetch('/api/prices').then(r=>r.json()).then(d=>{
+  if(d&&d.routeData&&hasData(d.routeData)){
+    APP={meta:Object.assign({preview:false},d.meta||{}),routeData:d.routeData};
+  }else{APP=Object.assign({},PREVIEW,{meta:Object.assign({},PREVIEW.meta,(d&&d.meta)||{},{preview:true})});}
+  boot();
+}).catch(()=>{APP=PREVIEW;boot();});
+</script>
+</body>
+</html>

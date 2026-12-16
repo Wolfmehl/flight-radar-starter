@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passagem ida e volta</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#ffffff; --panel2:#f0f3f7; --ink:#1a2230; --muted:#5b6a80;
+    --line:#e2e8f0; --brand:#2563eb; --brand-ink:#fff; --accent:#0ea5a4;
+    --good:#16a34a; --good-bg:#dcfce7; --warn:#d97706; --warn-bg:#fef3c7; --bad:#dc2626; --bad-bg:#fee2e2;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1117; --panel:#161b22; --panel2:#1c232d; --ink:#e6edf3; --muted:#9aa7b6;
+      --line:#2b3542; --brand:#3b82f6; --accent:#2dd4bf;
+      --good:#4ade80; --good-bg:#0f2a1a; --warn:#fbbf24; --warn-bg:#2a2110; --bad:#f87171; --bad-bg:#2a1414;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); }
+  }
+  :root[data-theme="dark"]{ --bg:#0d1117; --panel:#161b22; --panel2:#1c232d; --ink:#e6edf3; --muted:#9aa7b6;
+      --line:#2b3542; --brand:#3b82f6; --accent:#2dd4bf;
+      --good:#4ade80; --good-bg:#0f2a1a; --warn:#fbbf24; --warn-bg:#2a2110; --bad:#f87171; --bad-bg:#2a1414;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); }
+  :root[data-theme="light"]{ --bg:#f5f7fa; --panel:#ffffff; --panel2:#f0f3f7; --ink:#1a2230; --muted:#5b6a80;
+      --line:#e2e8f0; --brand:#2563eb; --accent:#0ea5a4;
+      --good:#16a34a; --good-bg:#dcfce7; --warn:#d97706; --warn-bg:#fef3c7; --bad:#dc2626; --bad-bg:#fee2e2;
+      --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06); }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%;}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+  h1{font-size:26px;line-height:1.15;margin:0 0 6px}
+  h2{font-size:18px;margin:26px 0 10px}
+  p{margin:0 0 10px}
+  a{color:var(--brand)}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .tiny{font-size:12px}
+
+  .topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    padding:8px 12px;border-radius:999px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+  .btn:hover{border-color:var(--brand)}
+  .btn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+  .btn.tab{border-radius:10px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px}
+  .grow{flex:1 1 auto}
+
+  .fresh{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
+    background:var(--good-bg);color:var(--good);padding:5px 11px;border-radius:999px}
+  .fresh.stale{background:var(--warn-bg);color:var(--warn)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+
+  .help{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+  details.help summary{cursor:pointer;font-weight:600;list-style:none}
+  details.help summary::-webkit-details-marker{display:none}
+  details.help summary::before{content:"▸ ";color:var(--muted)}
+  details.help[open] summary::before{content:"▾ "}
+  .help ol{margin:8px 0 0;padding-left:20px} .help li{margin:4px 0}
+
+  /* controls */
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .ctl label.k{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .seg button{border:none;background:transparent;color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+  .seg button.on{background:var(--brand);color:var(--brand-ink)}
+  input[type=range]{width:100%;accent-color:var(--brand)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;user-select:none}
+  .chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+  .val{font-weight:700;color:var(--brand)}
+  .switch{display:flex;align-items:center;gap:8px;cursor:pointer}
+
+  /* hero */
+  .hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .hero .price{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1}
+  .hero .bday{border-left:4px solid var(--accent)}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+  .badge.good{background:var(--good-bg);color:var(--good);border:none}
+  .badge.warn{background:var(--warn-bg);color:var(--warn);border:none}
+  .routeline{font-weight:700;font-size:15px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .actions .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .actions .btn.ghost{background:transparent}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+
+  /* table */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:600px}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  td.routecol{white-space:normal;min-width:150px}
+  th.starcol,td.starcol{width:30px;padding:4px 0 4px 6px;text-align:center}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);cursor:pointer;user-select:none;background:var(--panel2);position:sticky;top:0}
+  th.sorted::after{content:" ▾"} th.sorted.asc::after{content:" ▴"}
+  tr:hover td{background:var(--panel2)}
+  .star{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:2px 4px;border-radius:6px}
+  .star:hover{color:var(--warn)}
+  .star.on{color:var(--warn)}
+  tr.starred td{background:var(--warn-bg)}
+  tr.starred:hover td{background:var(--warn-bg)}
+  td.price{font-weight:800}
+  .rowbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 9px;cursor:pointer;font-weight:600;font-size:12px}
+
+  /* calendar */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal .cell{border-radius:8px;padding:6px 4px;text-align:center;font-size:12px;min-height:46px;border:1px solid transparent;cursor:pointer}
+  .cal .cell .d{font-weight:700} .cal .cell .p{font-size:11px}
+  .cal .dow{font-weight:700;color:var(--muted);text-align:center;font-size:11px;padding:2px}
+  .cal .empty{background:transparent;cursor:default}
+
+  /* heatmap matrix */
+  .hm{overflow-x:auto}
+  .hm table{min-width:520px}
+  .hm td,.hm th{white-space:nowrap;text-align:center;padding:6px 8px;font-size:12px;border:1px solid var(--line)}
+  .hm .cellp{font-weight:700;border-radius:6px;cursor:pointer}
+  .legend{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .legend .sw{width:16px;height:12px;border-radius:3px;display:inline-block}
+
+  /* itinerary modal */
+  .modal{position:fixed;inset:0;background:rgba(6,10,18,.55);display:none;align-items:flex-start;justify-content:center;padding:20px;z-index:50;overflow:auto}
+  .modal.open{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;padding:18px;box-shadow:var(--shadow)}
+  .leg{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--panel2)}
+  .seg-row{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+  .seg-row .time{font-weight:700;min-width:44px}
+  .lay{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin:4px 0 4px 54px;padding:4px 9px;border-radius:8px;width:fit-content}
+  .lay.ok{background:var(--good-bg);color:var(--good)}
+  .lay.tight{background:var(--warn-bg);color:var(--warn)}
+  .lay.dom{background:var(--panel);color:var(--muted);border:1px dashed var(--line)}
+  .x{float:right;cursor:pointer;font-size:20px;line-height:1;color:var(--muted);border:none;background:none}
+
+  .empty-note{padding:22px;text-align:center;color:var(--muted)}
+  .foot{margin-top:26px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  .previewbanner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
+  @media (max-width:640px){
+    h1{font-size:22px}
+    .hero .price{font-size:32px}
+    .cal .cell{min-height:42px}
+  }
+  /* round-trip page extras */
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .fact{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 11px;font-size:13px}
+  .progress{display:flex;align-items:center;gap:10px;font-size:13px;margin:10px 0 0;flex-wrap:wrap}
+  .bar{flex:0 1 260px;height:7px;border-radius:99px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;background:var(--brand)}
+  .chip .car{opacity:.75;font-weight:500;margin-left:4px}
+  .pill{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;background:var(--panel2);border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap}
+  .pill.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent;font-weight:700}
+  .pill.good{background:var(--good-bg);color:var(--good);border-color:transparent;font-weight:700}
+  td.lays{white-space:normal;min-width:170px}
+  .apgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .apcard{cursor:pointer}
+  .apcard:hover{border-color:var(--brand)}
+  .apcard .price{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  .apcard.best{border:2px solid var(--good)}
+  .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;width:100%;border-top:1px solid var(--line);padding-top:10px}
+  .mini div{cursor:pointer}
+  .hm td.cellp{color:#0b1320}
+  .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .note{background:var(--warn-bg);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="btn" href="/" style="margin-right:auto;text-decoration:none">← Voos só de ida</a>
+    <span id="fresh" class="fresh"><span class="dot"></span><span id="freshTxt">carregando…</span></span>
+    <button class="btn" id="themeBtn">🌗 Tema</button>
+  </div>
+
+  <h1>↔ Passagem ida e volta</h1>
+  <p class="muted">Do sul do Brasil até um aeroporto a uma distância razoável de carro da base, e de volta.</p>
+  <div class="facts">
+    <span class="fact">👤 <b>1 adulto</b></span>
+    <span class="fact">🛫 Navegantes · Joinville · Florianópolis · Curitiba</span>
+  </div>
+  <div class="progress" id="progress"></div>
+
+  <details class="help">
+    <summary>ℹ️ Como ler esta página</summary>
+    <ol>
+      <li>Todos os preços são <b>ida + volta para 1 adulto</b>, em euros, do vendedor mais barato no Google Flights.</li>
+      <li>O preço já inclui a <b>volta mais barata</b> na data de volta escolhida. Os horários da volta aparecem ao abrir “Ver no Google Flights”.</li>
+      <li>🚗 é o tempo aproximado de carro desde a base até o aeroporto de chegada.</li>
+      <li>⚠︎ <b>Troca de aeroporto</b> = em São Paulo é preciso mudar de aeroporto (ex.: Guarulhos → Congonhas). <b>Espera longa</b> = mais de 6 h esperando.</li>
+      <li>Antes de comprar, confira se a tarifa inclui <b>mala despachada</b>.</li>
+    </ol>
+  </details>
+
+  <div class="panel">
+    <div class="controls">
+      <div class="ctl" style="grid-column:1/-1">
+        <label class="k">Aeroporto de chegada (🚗 desde a base)</label>
+        <div class="chips" id="apChips"></div>
+      </div>
+      <div class="ctl">
+        <label class="k">Datas (ida → volta)</label>
+        <div class="chips" id="comboChips"></div>
+      </div>
+      <div class="ctl">
+        <label class="k">Conforto</label>
+        <label class="switch"><input type="checkbox" id="noChg"> Sem troca de aeroporto</label>
+        <label class="switch" style="margin-top:6px"><input type="checkbox" id="max1"> No máximo 1 parada</label>
+        <label class="switch" style="margin-top:6px"><input type="checkbox" id="noLong"> Sem espera maior que 6 h</label>
+      </div>
+      <div class="ctl">
+        <label class="k">Preço máximo (ida + volta)</label>
+        <input type="range" id="maxPrice" min="800" max="2000" step="25" value="2000">
+        <div class="small muted">até <span class="val" id="maxPriceVal"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="picksBox" hidden>
+    <h2>⭐ Escolhas conferidas (volta e vendedores)</h2>
+    <div class="picks" id="picks"></div>
+  </div>
+
+  <h2>💶 Ida e volta mais barata agora</h2>
+  <div class="card hero" id="hero"></div>
+
+  <div id="histBox" hidden>
+    <h2>📈 Evolução do preço</h2>
+    <p class="small muted" style="margin-top:-4px">Menor preço ida + volta por aeroporto a cada atualização. Se começar a subir, é hora de comprar.</p>
+    <div class="apgrid" id="hist"></div>
+  </div>
+
+  <h2>🔎 Explorar</h2>
+  <div class="tabs" id="tabs">
+    <button class="btn tab on" data-view="table">📋 Melhores voos</button>
+    <button class="btn tab" data-view="dates">📅 Datas × aeroporto</button>
+    <button class="btn tab" data-view="aps">🛬 Por aeroporto</button>
+  </div>
+  <div id="viewBox"></div>
+
+  <div class="foot">Dados do Google Flights (mercado alemão, preços em euros), atualizados durante a busca. Os preços mudam a qualquer momento — confirme no link antes de comprar.</div>
+</div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+/* ---- config ----
+   TRIP: limit the dates shown, as 'YYYY-MM-DD' ('' = no limit).
+   YEARS: search keys only carry MM-DD, so these say which year each leg is in.
+   The labels assume a December departure and a January return.
+   AP: arrival airports with driving minutes from your base. ORIG: departure airports. */
+const TRIP={earliestOut:'',latestOut:'',latestReturn:''};
+const YEARS={out:'2026',ret:'2027'};
+const AP={DUS:['Düsseldorf',25],CGN:['Colônia',45],DTM:['Dortmund',60],NRN:['Weeze',60],EIN:['Eindhoven',90],MST:['Maastricht',90],FMO:['Münster/Osnabrück',90],PAD:['Paderborn',105],AMS:['Amsterdã',135],HHN:['Frankfurt-Hahn',135],FRA:['Frankfurt',150],BRU:['Bruxelas',150],CRL:['Charleroi',165],LUX:['Luxemburgo',180],RTM:['Roterdã',120],STR:['Stuttgart',240],HAM:['Hamburgo',240],ORY:['Paris-Orly',315],CDG:['Paris',300]};
+const ORIG={NVT:'Navegantes',JOI:'Joinville',FLN:'Florianópolis',CWB:'Curitiba'};
+const CITY={'São':'São Paulo','Rio':'Rio de Janeiro','Foz':'Foz do Iguaçu'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const hm=h=>{const t=Math.round(h*60);return Math.floor(t/60)+'h'+(t%60?String(t%60).padStart(2,'0'):'');};
+const car=m=>m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+' min';
+const isoOf=c=>{const [a,b]=c.split('/');return [YEARS.out+'-'+a,YEARS.ret+'-'+b];};
+const comboLbl=c=>{const [a,b]=c.split('/');return +a.slice(3)+' dez → '+(+b.slice(3))+' jan';};
+const t24=s=>{const m=String(s||'').match(/^([DJ])(\d+) (\d+):(\d+) ([AP])M$/);if(!m)return {d:'',t:''};const h=+m[3]%12+(m[5]==='P'?12:0);return {d:m[2]+' '+(m[1]==='D'?'dez':'jan'),t:String(h).padStart(2,'0')+':'+m[4]};};
+const DOW=['dom','seg','ter','qua','qui','sex','sáb'];
+const dow=iso=>DOW[new Date(iso+'T12:00:00Z').getUTCDay()];
+
+// Exact Google Flights search: round trip, 1 adult, given origins → destination, given dates.
+function gfUrl(origins,dest,out,ret){
+  const ap=(t,c)=>t+'\x07\x08\x01\x12\x03'+c;
+  const leg=(d,os,ds)=>{const inner='\x12\x0a'+d+os.map(c=>ap('j',c)).join('')+ds.map(c=>ap('r',c)).join('');return '\x1a'+String.fromCharCode(inner.length)+inner;};
+  const tail='@\x01H\x01p\x01\x82\x01\x0b\x08'+'\xff'.repeat(9)+'\x01\x98\x01\x01';
+  const tfs=btoa('\x08\x1c\x10\x02'+leg(out,origins,[dest])+leg(ret,[dest],origins)+tail).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return 'https://www.google.com/travel/flights/search?tfs='+tfs+'&hl=pt-BR&curr=EUR';
+}
+function bookingUrl(o,d,out,ret){return `https://flights.booking.com/flights/${o}.AIRPORT-${d}.AIRPORT/?type=ROUNDTRIP&adults=1&cabinClass=ECONOMY&sort=CHEAPEST&depart=${out}&return=${ret}&from=${o}.AIRPORT&to=${d}.AIRPORT&locale=pt-br&salesCurrency=EUR&customerCurrency=EUR`;}
+function links(r,primary){const [out,ret]=isoOf(r.combo);const os=r.from?[r.from]:Object.keys(ORIG);
+  return `<a class="btn ${primary?'primary':'ghost'}" href="${esc(gfUrl(os,r.ap,out,ret))}" target="_blank" rel="noopener">Ver no Google Flights</a>`+
+   (r.from?`<a class="btn ghost" href="${esc(bookingUrl(r.from,r.ap,out,ret))}" target="_blank" rel="noopener">Booking.com</a>`:'');}
+
+let DATA={searches:[],picks:[]},ROWS=[],CELLS={};
+const state={aps:null,known:null,combo:'all',noChg:false,max1:false,noLong:false,maxPrice:2000,view:'table'};
+function parseLays(s){return (s||'').split(', ').filter(Boolean).map(x=>{const m=x.match(/^(.+?) ([\d.]+)h( CHG)?$/);return m?{city:CITY[m[1]]||m[1],h:+m[2],chg:!!m[3]}:{city:x,h:0,chg:false};});}
+// Keep only dates inside TRIP (empty string = no limit).
+function fits(combo){const [out,ret]=isoOf(combo);
+  return !(TRIP.earliestOut&&out<TRIP.earliestOut)&&!(TRIP.latestOut&&out>TRIP.latestOut)&&!(TRIP.latestReturn&&ret>TRIP.latestReturn);}
+function build(){
+  ROWS=[];CELLS={};
+  (DATA.searches||[]).forEach((s,si)=>{const [ap,combo]=s.k.split(' ');
+    (s.rows||[]).forEach((r,ri)=>{const [price,route,dep,arr,dur,stops,lays,air,train]=r;const L=parseLays(lays);const f=(route||'').split('-')[0];
+      if(!fits(combo)) return;
+      ROWS.push({id:si+'_'+ri,k:s.k,ap,combo,price,from:ORIG[f]?f:'',dep,arr,dur:parseFloat(dur)||0,stops:parseInt(stops)||0,lays:L,air,train:!!train,chg:L.some(l=>l.chg),longw:L.some(l=>l.h>6)});});
+    const b=fits(combo)&&(s.rows||[])[0]; if(b){const k=ap+'|'+combo; if(!CELLS[k]||b[0]<CELLS[k])CELLS[k]=b[0];}});
+  const aps=[...new Set(ROWS.map(r=>r.ap))];
+  if(!state.aps) state.aps=new Set(aps); else for(const a of aps) if(!state.known.has(a)) state.aps.add(a);
+  state.known=new Set(aps);
+}
+const filtered=()=>ROWS.filter(r=>state.aps.has(r.ap)&&(state.combo==='all'||r.combo===state.combo)&&r.price<=state.maxPrice&&!(state.noChg&&r.chg)&&!(state.max1&&r.stops>1)&&!(state.noLong&&r.longw));
+const combos=()=>[...new Set(ROWS.map(r=>r.combo))].sort();
+const routeTxt=r=>(r.from?esc(ORIG[r.from]):'Sul do Brasil')+' → '+esc(AP[r.ap][0]);
+function layPills(r){return (r.stops===0?'<span class="pill good">direto</span>':'')+r.lays.map(l=>`<span class="pill${l.chg||l.h>6?' warn':''}">${l.chg?'⚠︎ ':''}${esc(l.city)} ${hm(l.h)}${l.chg?' · troca de aeroporto':l.h>6?' · espera longa':''}</span>`).join('')+(r.train?'<span class="pill">🚆 inclui trem</span>':'');}
+
+function renderTop(){
+  const pr=DATA.progress,u=DATA.updatedAt?new Date(DATA.updatedAt):null,mins=u?Math.round((Date.now()-u)/60000):null;
+  document.getElementById('freshTxt').textContent=u?('Atualizado '+(mins<1?'agora':'há '+mins+' min')):'Sem dados ainda';
+  document.getElementById('fresh').className='fresh'+(mins!=null&&mins>60?' stale':'');
+  const live=pr&&pr.done<pr.total;
+  document.getElementById('progress').innerHTML=pr?(live?`<span>🔄 Busca em andamento: <b>${pr.done}</b> de ${pr.total} pesquisas</span><span class="bar"><i style="width:${Math.round(100*pr.done/pr.total)}%"></i></span><span class="muted">a página se atualiza sozinha</span>`:`<span class="badge good">✓ Busca completa · ${pr.total} pesquisas</span>`):'';
+}
+function renderControls(){
+  const aps=[...state.known].sort((a,b)=>AP[a][1]-AP[b][1]);
+  document.getElementById('apChips').innerHTML=aps.map(a=>`<span class="chip${state.aps.has(a)?' on':''}" data-a="${a}">${AP[a][0]}<span class="car">🚗 ${car(AP[a][1])}</span></span>`).join('');
+  document.getElementById('comboChips').innerHTML=['all',...combos()].map(c=>`<span class="chip${state.combo===c?' on':''}" data-c="${c}">${c==='all'?'Todas':comboLbl(c)}</span>`).join('');
+  document.getElementById('maxPriceVal').textContent=eur(state.maxPrice);
+}
+function renderHero(){
+  const L=filtered().sort((a,b)=>a.price-b.price||a.dur-b.dur), best=L[0], box=document.getElementById('hero');
+  if(!best){box.innerHTML='<div class="empty-note">Nenhum voo com estes filtros (ou a busca ainda está começando).</div>';return;}
+  const d=t24(best.dep),a=t24(best.arr),[out,ret]=isoOf(best.combo);
+  const per={};for(const r of L) if(!per[r.ap]) per[r.ap]=r;
+  const mini=Object.values(per).filter(r=>r!==best).slice(0,4);
+  box.innerHTML=`<div class="grow">
+      <div class="routeline">${routeTxt(best)} <span class="badge">🚗 ${car(AP[best.ap][1])} da base</span></div>
+      <div class="small muted">Ida <b>${dow(out)} ${d.d} às ${d.t}</b> → chega ${a.d} às ${a.t} · Volta <b>${dow(ret)} ${+ret.slice(8)} jan</b> · ${esc(best.air)}</div>
+      <div style="margin-top:8px"><span class="badge">⏱ ${hm(best.dur)}</span> <span class="badge">${best.stops} parada${best.stops===1?'':'s'}</span> ${layPills(best)}</div>
+      <div class="actions"><button class="btn primary" data-open="${best.id}">Ver itinerário</button>${links(best,false)}</div>
+    </div>
+    <div style="text-align:right"><div class="price">${eur(best.price)}</div><div class="small muted">ida + volta, 1 adulto</div></div>
+    ${mini.length?`<div class="mini">${mini.map(r=>`<div data-open="${r.id}"><div class="tiny muted">${esc(AP[r.ap][0])} · 🚗 ${car(AP[r.ap][1])}</div><span class="routeline">${eur(r.price)}</span> <span class="tiny muted">${comboLbl(r.combo)}</span></div>`).join('')}</div>`:''}`;
+}
+function renderTable(){
+  const L=filtered().sort((a,b)=>a.price-b.price||a.dur-b.dur), top=L.slice(0,150);
+  if(!top.length) return '<div class="card"><div class="empty-note">Nenhum voo com estes filtros.</div></div>';
+  return `<div class="tblwrap"><table><thead><tr><th>Rota</th><th>Ida</th><th>Volta</th><th>Duração</th><th>Conexões</th><th>Preço</th><th></th></tr></thead><tbody>${top.map(r=>{const d=t24(r.dep),a=t24(r.arr);
+    return `<tr><td class="routecol"><b>${routeTxt(r)}</b><div class="tiny muted">🚗 ${car(AP[r.ap][1])} · ${esc(r.air)}</div></td>
+      <td>${d.d} <b>${d.t}</b><div class="tiny muted">chega ${a.d} ${a.t}</div></td>
+      <td>${+r.combo.split('/')[1].slice(3)} jan</td>
+      <td>${hm(r.dur)}</td>
+      <td class="lays">${layPills(r)||'—'}</td>
+      <td class="price">${eur(r.price)}</td>
+      <td><button class="rowbtn" data-open="${r.id}">Ver</button></td></tr>`;}).join('')}</tbody></table></div>
+    <div class="small muted" style="margin-top:8px">${top.length} de ${L.length} opções, da mais barata para a mais cara.</div>`;
+}
+function renderDates(){
+  const cs=combos(); const aps=[...state.known].filter(a=>state.aps.has(a)).sort((a,b)=>Math.min(...cs.map(c=>CELLS[a+'|'+c]||1e9))-Math.min(...cs.map(c=>CELLS[b+'|'+c]||1e9)));
+  const vals=Object.entries(CELLS).filter(([k])=>state.aps.has(k.split('|')[0])).map(([,v])=>v); if(!vals.length) return '<div class="card"><div class="empty-note">Busca em andamento…</div></div>';
+  const mn=Math.min(...vals),mx=Math.min(Math.max(...vals),mn+500),dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
+  const col=p=>`hsl(${130-130*Math.max(0,Math.min(1,(p-mn)/Math.max(1,mx-mn)))} 65% ${dark?'62%':'80%'})`;
+  return `<div class="hm card" style="padding:8px"><table><tr><th style="text-align:left">Aeroporto</th>${cs.map(c=>`<th>${comboLbl(c)}</th>`).join('')}</tr>${aps.map(a=>`<tr><td style="text-align:left"><b>${AP[a][0]}</b> <span class="tiny muted">🚗 ${car(AP[a][1])}</span></td>${cs.map(c=>{const p=CELLS[a+'|'+c];return p?`<td class="cellp" data-a="${a}" data-c="${c}" style="background:${col(p)}">${eur(p)}</td>`:'<td class="muted">—</td>';}).join('')}</tr>`).join('')}</table>
+    <div class="legend"><span class="sw" style="background:${col(mn)}"></span>mais barato ${eur(mn)} <span class="sw" style="background:${col(mx)}"></span>${eur(mx)}+ · clique numa célula para ver os voos</div></div>`;
+}
+function renderAps(){
+  const per={};for(const r of filtered().sort((a,b)=>a.price-b.price)) if(!per[r.ap]) per[r.ap]=r;
+  const L=Object.values(per); if(!L.length) return '<div class="card"><div class="empty-note">Nenhum voo com estes filtros.</div></div>';
+  return `<div class="apgrid">${L.map((r,i)=>{const d=t24(r.dep);return `<div class="card apcard${i===0?' best':''}" data-a="${r.ap}">
+    ${i===0?'<span class="badge good">mais barato</span>':''}<div class="routeline" style="margin-top:4px">${AP[r.ap][0]} <span class="tiny muted">🚗 ${car(AP[r.ap][1])}</span></div>
+    <div class="price">${eur(r.price)}</div><div class="tiny muted">${comboLbl(r.combo)} · ${r.from?esc(ORIG[r.from]):'Sul do Brasil'} ${d.t}</div>
+    <div class="tiny" style="margin-top:6px">${hm(r.dur)} · ${r.stops} parada${r.stops===1?'':'s'}${r.chg?' · ⚠︎ troca de aeroporto':''}</div></div>`;}).join('')}</div>`;
+}
+function renderPicks(){
+  const P=DATA.picks||[]; document.getElementById('picksBox').hidden=!P.length; if(!P.length) return;
+  document.getElementById('picks').innerHTML=P.map(p=>`<div class="card">
+    <span class="badge ${p.tag==='best'?'good':''}">${esc(p.label||'Alternativa')}</span>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px"><span class="routeline">${esc(p.route)}</span><span class="price" style="font-size:26px;font-weight:800">${eur(p.price)}</span></div>
+    <div class="tiny muted">ida + volta, 1 adulto · ${esc(p.where||'')}</div>
+    ${p.out?`<div class="leg"><b>Ida:</b> ${esc(p.out.when)}<div class="tiny muted">${esc(p.out.detail)}</div></div>`:''}
+    ${p.ret?`<div class="leg"><b>Volta:</b> ${esc(p.ret.when)}<div class="tiny muted">${esc(p.ret.detail)}</div></div>`:''}
+    ${p.sellers?`<div class="small"><b>Onde comprar:</b> ${esc(p.sellers)}</div>`:''}
+    ${p.note?`<div class="note">${esc(p.note)}</div>`:''}
+    ${p.gf?`<div class="actions"><a class="btn primary" href="${esc(p.gf)}" target="_blank" rel="noopener">Ver no Google Flights</a></div>`:''}</div>`).join('');
+}
+function legHtml(title,dep,arr,dur,stops,L,air,fromName,toName,tail){
+  const d=t24(dep),a=t24(arr),names=[fromName,...L.map(l=>l.city),toName];
+  let h=`<div class="leg"><div style="font-weight:700;margin-bottom:6px">${title} · ${d.d} · ${hm(dur)} · ${stops===0?'direto':stops+' parada'+(stops===1?'':'s')}</div>
+    <div class="seg-row"><div class="time">${d.t}</div><div><b>${esc(names[0])}</b><div class="tiny muted">${esc(air)}</div></div></div>`;
+  L.forEach((l,i)=>{const cls=l.chg||l.h>6?'tight':'ok';h+=`<div class="lay ${cls}">${l.chg?'⚠︎ troca de aeroporto em':(l.h>6?'⚠︎ espera longa em':'✓ conexão em')} ${esc(l.city)}: ${hm(l.h)}</div><div class="seg-row"><div class="time">•</div><div>${esc(names[i+1])}</div></div>`;});
+  return h+`<div class="seg-row"><div class="time">${a.t}</div><div><b>${esc(names[names.length-1])}</b> <span class="tiny muted">${a.d}${tail?' · '+tail:''}</span></div></div>`;
+}
+function retRows(r){const R=((DATA.rets||{})[r.k]||{})[r.from]||[];
+  return R.map(x=>{const [price,,dep,arr,dur,stops,lays,air]=x;return {price,dep,arr,dur:parseFloat(dur)||0,stops:parseInt(stops)||0,lays:parseLays(lays),air};}).sort((a,b)=>a.price-b.price);}
+function openModal(id){
+  const r=ROWS.find(x=>x.id===id); if(!r) return; const d=t24(r.dep),[out,ret]=isoOf(r.combo);
+  const from=r.from?ORIG[r.from]:'Sul do Brasil', to=AP[r.ap][0];
+  let h=legHtml('Ida · '+dow(out),r.dep,r.arr,r.dur,r.stops,r.lays,r.air,from,to,'🚗 '+car(AP[r.ap][1])+' até a base')+'</div>';
+  const R=retRows(r);
+  if(R.length){const b=R[0];
+    h+=legHtml('Volta · '+dow(ret),b.dep,b.arr,b.dur,b.stops,b.lays,b.air,to,from,'')+
+      
+      '</div>';
+  } else h+=`<div class="leg"><div style="font-weight:700">Volta · ${dow(ret)} ${+ret.slice(8)} jan</div><div class="tiny muted">O preço inclui a volta mais barata deste dia. Veja horários e escolha a volta no Google Flights.</div></div>`;
+  document.getElementById('sheet').innerHTML=`<button class="x" id="closeX">×</button>
+    <div class="routeline">${routeTxt(r)}</div><div class="small muted">Ida ${dow(out)} ${d.d} · volta ${dow(ret)} ${+ret.slice(8)} jan</div>
+    <div class="price" style="margin:8px 0;font-size:30px;font-weight:800">${eur(r.price)} <span class="small muted" style="font-weight:400">ida + volta, 1 adulto</span></div>
+    ${h}
+    <div class="actions">${links(r,true)}</div>`;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('closeX').onclick=()=>document.getElementById('modal').classList.remove('open');
+}
+function renderView(){document.getElementById('viewBox').innerHTML=state.view==='table'?renderTable():state.view==='dates'?renderDates():renderAps();}
+function renderHistory(){
+  const H=(DATA.history||[]).filter(h=>h&&h.best); const box=document.getElementById('histBox');
+  if(H.length<2){box.hidden=true;return;} box.hidden=false;
+  const aps=Object.keys(H[H.length-1].best).filter(a=>AP[a]).sort((a,b)=>H[H.length-1].best[a]-H[H.length-1].best[b]).slice(0,6);
+  const fmtT=t=>new Date(t).toLocaleString('pt-BR',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('hist').innerHTML=aps.map(a=>{
+    const pts=H.map(h=>h.best[a]).map((v,i)=>[i,v]).filter(p=>p[1]);
+    if(!pts.length) return '';
+    const vs=pts.map(p=>p[1]), mn=Math.min(...vs), mx=Math.max(...vs), now=vs[vs.length-1], first=vs[0], d=now-first;
+    const W=200,Hh=44,x=i=>pts.length<2?W/2:(i-pts[0][0])/(pts[pts.length-1][0]-pts[0][0]||1)*W, y=v=>mx===mn?Hh/2:Hh-4-(v-mn)/(mx-mn)*(Hh-8);
+    const path=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' ');
+    const trend=d>0?`<span class="badge warn">▲ ${eur(d)}</span>`:d<0?`<span class="badge good">▼ ${eur(-d)}</span>`:'<span class="badge">estável</span>';
+    return `<div class="card"><div class="routeline">${AP[a][0]} <span class="tiny muted">🚗 ${car(AP[a][1])}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0"><span style="font-size:22px;font-weight:800">${eur(now)}</span>${trend}</div>
+      <svg viewBox="-2 0 ${W+4} ${Hh}" width="100%" height="${Hh}" preserveAspectRatio="none" aria-label="evolução do preço"><path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="tiny muted">mín. ${eur(mn)} · máx. ${eur(mx)} · ${vs.length} medições desde ${fmtT(H[0].t)}</div></div>`;}).join('');
+}
+function renderAll(){build();renderTop();renderControls();renderPicks();renderHero();renderHistory();renderView();}
+const rerender=()=>{renderControls();renderHero();renderView();};
+
+try{const th=localStorage.getItem('theme');if(th)document.documentElement.setAttribute('data-theme',th);}catch(e){}
+document.getElementById('themeBtn').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme');const dark=cur?cur==='dark':matchMedia('(prefers-color-scheme:dark)').matches;const now=dark?'light':'dark';document.documentElement.setAttribute('data-theme',now);try{localStorage.setItem('theme',now);}catch(e){}rerender();};
+document.getElementById('apChips').onclick=e=>{const c=e.target.closest('[data-a]');if(!c)return;const a=c.dataset.a;state.aps.has(a)&&state.aps.size>1?state.aps.delete(a):state.aps.add(a);rerender();};
+document.getElementById('comboChips').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;state.combo=c.dataset.c;rerender();};
+for(const id of ['noChg','max1','noLong']) document.getElementById(id).onchange=e=>{state[id]=e.target.checked;rerender();};
+document.getElementById('maxPrice').oninput=e=>{state.maxPrice=+e.target.value;rerender();};
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('[data-view]');if(!b)return;state.view=b.dataset.view;document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.toggle('on',x===b));renderView();};
+const focusAp=(a,c)=>{state.aps=new Set([a]);state.combo=c||'all';state.view='table';document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='table'));rerender();document.getElementById('tabs').scrollIntoView({behavior:'smooth'});};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openModal(o.dataset.open);return;}
+  const c=e.target.closest('#viewBox [data-a]');if(c)focusAp(c.dataset.a,c.dataset.c);});
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('open');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modal').classList.remove('open');});
+function load(){fetch('/api/roundtrip').then(r=>r.json()).then(d=>{DATA=d||DATA;renderAll();}).catch(()=>{});}
+load(); setInterval(load,120000); setInterval(renderTop,30000);
+</script>
+</body>
+</html>
