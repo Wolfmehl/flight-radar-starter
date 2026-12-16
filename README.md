@@ -1,61 +1,52 @@
 # flight-radar-starter
 
-A small self-hosted site that tracks flight prices for the routes you choose. Fork it and point it at your own trip.
+Find flights by talking to [Claude Code](https://claude.com/claude-code). Describe your trip, and Claude searches, compares prices, recommends a flight and shows everything on a local page.
 
-- **Web server** (`server.js`): plain Node, no dependencies. Serves the pages and a small JSON API.
-- **One-way page** (`/`): best flights, price calendar, route × week heatmap, shared favourites, warnings for tight connections and airport changes. Portuguese and English.
-- **Round-trip page** (`/roundtrip.html`): compares arrival airports by price and driving time, for 1 adult. Portuguese only.
-- **Collector** (`collector/`): a script that asks a flight API for prices and sends them to the server. Run it once a day.
+No API key, no account with a flight service, nothing to install besides Claude Code and Node.
 
-The example routes go from western Germany and its neighbours to southern Brazil.
+## Start
 
-## Run it locally
+1. Install [Claude Code](https://claude.com/claude-code) and [Node.js](https://nodejs.org) 18 or newer.
+2. Get the project:
+   ```bash
+   git clone https://github.com/Wolfmehl/flight-radar-starter.git
+   cd flight-radar-starter
+   claude
+   ```
+   In the Claude desktop app, open the folder in the Code tab instead.
+3. Write what you need, in any language:
 
-You need Node 18 or newer. There is nothing to install.
+   > Find flights for 2 adults from Düsseldorf or Cologne to Lisbon, leaving 10–12 February and back by the 20th. I work until 2 pm on the 10th.
 
-```bash
-UPDATE_SECRET=dev-secret node server.js
-```
+Claude asks for anything that's missing, runs the search and opens the page. Later you can write "check the prices again", "what if we leave a day earlier?" or "only flights without a change of airport".
 
-Open http://localhost:3000. The pages are empty until prices arrive. To fetch some, get a key from [SerpApi](https://serpapi.com) (check their site for current free limits), then in a second terminal:
+## Where prices come from
 
-```bash
-UPDATE_SECRET=dev-secret SERPAPI_KEY=your_key MAX_SEARCHES=2 node collector/collect.js
-```
+1. **Kiwi.com**, through its public flight search for AI assistants. This always works.
+2. **Google Flights**, if Claude can use a browser: [Claude in Chrome](https://claude.com/chrome), or the browser built into the desktop app. This step is optional but worth it. In our test the same flight cost €965 there and €1,109 on Kiwi.com.
 
-In PowerShell, set variables first: `$env:UPDATE_SECRET='dev-secret'; node server.js`.
-
-`.env.example` lists every setting. It is documentation: the scripts read real environment variables and do not load a `.env` file.
-
-## Make it yours
-
-| What | Where |
-|---|---|
-| Routes to search | `ORIGINS` and `DESTS` environment variables on the collector |
-| Airports shown on the one-way page | `ORIGINS` and `DESTS` in `public/index.html` |
-| City names for new airports | `CITY` in `collector/collect.js` |
-| Number of travellers | `ADULTS` / `INFANTS` on the collector, **and** `PAX` in `public/index.html` |
-| Round-trip page: dates, airports, driving times | `TRIP`, `YEARS`, `AP` and `ORIG` in `public/roundtrip.html` |
-| Airport codes accepted by the sweep inbox | `ALLOWED_CODES` in `server.js` |
-| A different flight API | add an adapter next to `collector/serpapi.js` that returns the same shape |
-
-A Duffel adapter is included (`PROVIDER=duffel`).
-
-## Deploy
-
-Any host that runs Node works. On [Railway](https://railway.com):
-
-1. Create a service from your fork. Set `UPDATE_SECRET` to a long random value and `DATA_DIR=/data`.
-2. Attach a volume at `/data`. Without it, prices are lost on every deploy.
-3. Add a second service from the same repo with root directory `collector`. Its `railway.json` runs it daily. Set `TARGET_URL` (your site's address), the same `UPDATE_SECRET`, and `SERPAPI_KEY`.
-
-Keep secrets in the host's variables, never in git.
+If Google shows a "not a robot" check, Claude stops and leaves it to you.
 
 ## Good to know
 
-- **The round-trip page has no automatic collector.** You have to send it data yourself. See [docs/API.md](docs/API.md).
-- **Some endpoints are open.** Anyone who can reach the site can change favourites and fill the staging inboxes. Staged data is only shown after a commit with the secret. Add your own login if that matters to you.
-- **Prices are a snapshot.** Always confirm price, baggage and connections with the seller before buying.
+- **Claude doesn't book.** It gives you the link, and you buy.
+- **Prices change quickly.** Check price, baggage and connections with the seller before paying. The cheapest fares usually exclude checked baggage.
+- **Connections are protected by default.** Cheaper self-made connections on separate tickets only show up if you ask for them.
+- **Your trip stays on your computer.** `trip.json` and the results are ignored by git. Route, dates and number of travellers do go to the flight sites and to Claude.
+
+## What's inside
+
+| File | Purpose |
+|---|---|
+| `.claude/skills/find-flights/` | Tells Claude how to run a search from start to finish |
+| `search/flights.js` | The search tool. `node search/flights.js help` lists the commands |
+| `search/google-extract.js` | Reads a Google Flights page in the browser |
+| `site/index.html` | Results page in English, German and Portuguese |
+| `trip.example.json` | Every setting a trip can have |
+
+To change how it works or looks, ask Claude in this folder.
+
+The first version, with a server and a daily collector that needs an API key, is under the tag `api-key-version`.
 
 ## License
 

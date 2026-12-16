@@ -1,7 +1,0 @@
-{
-  "name": "flight-radar-starter-collector",
-  "private": true,
-  "scripts": { "start": "node collect.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": {}
-}

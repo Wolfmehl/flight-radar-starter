@@ -1,0 +1,14 @@
+{
+  "title": "Family visit",
+  "from": ["FLN", "JOI"],
+  "to": ["AMS", "FRA"],
+  "depart": { "from": "2027-02-10", "to": "2027-02-11", "notBefore": "2027-02-10T16:00" },
+  "return": { "from": "2027-02-22", "to": "2027-02-24", "arriveBy": "2027-02-25T18:00" },
+  "adults": 1,
+  "children": 0,
+  "infants": 0,
+  "currency": "EUR",
+  "maxStops": 2,
+  "separateTickets": false,
+  "driveMinutes": { "AMS": 135, "FRA": 150 }
+}

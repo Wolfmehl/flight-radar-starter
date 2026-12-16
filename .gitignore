@@ -1,7 +1,7 @@
+trip.json
+site/results.js
+google.txt
 node_modules/
 .env
-.env.*
-!.env.example
 *.log
-data/*
-!data/routeData.json
+.DS_Store
